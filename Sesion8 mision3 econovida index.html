@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mision 3 EconoVida</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#08101e;color:#e8edf5;min-height:100vh}
+.PG{display:none;min-height:100vh;padding:76px 16px 40px;flex-direction:column;align-items:center}
+.PG.ON{display:flex}
+#HUD{position:fixed;top:0;left:0;right:0;background:rgba(8,16,30,.96);border-bottom:1px solid rgba(242,101,34,.25);padding:10px 20px;display:none;align-items:center;gap:12px;z-index:999}
+#HUD.ON{display:flex}
+.HL{font-weight:900;font-size:16px;color:#f26522;letter-spacing:1px}
+.HS{flex:1}
+.HX{font-weight:900;color:#ffd700;font-size:20px}
+.HF{background:rgba(242,101,34,.12);border:1px solid rgba(242,101,34,.28);padding:3px 10px;border-radius:20px;font-size:12px;color:#f26522}
+/* INTRO */
+#PG0{background:radial-gradient(ellipse at 50% 40%,#1c0800,#08101e);justify-content:center;text-align:center}
+.IBADGE{display:inline-block;background:rgba(242,101,34,.1);border:1px solid rgba(242,101,34,.4);padding:6px 18px;border-radius:20px;font-size:11px;color:#f26522;letter-spacing:2px;margin-bottom:20px}
+.ITIT{font-size:clamp(48px,11vw,96px);font-weight:900;line-height:.9;background:linear-gradient(135deg,#fff 0%,#f26522 50%,#ffd700 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}
+.ISUB{font-size:clamp(14px,3vw,20px);color:rgba(255,255,255,.5);margin-bottom:6px}
+.IQ{font-size:clamp(13px,2.5vw,18px);color:#f26522;font-style:italic;margin-bottom:40px}
+.IBTNS{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.BTNGO{background:linear-gradient(135deg,#f26522,#ffd700);border:none;color:#000;font-weight:900;font-size:18px;letter-spacing:2px;padding:16px 48px;border-radius:50px;cursor:pointer;transition:all .2s}
+.BTNGO:hover{transform:scale(1.06)}
+.ISTATS{display:flex;gap:28px;margin-top:40px;flex-wrap:wrap;justify-content:center}
+.ISTAT .N{font-size:30px;font-weight:900;color:#f26522;display:block}
+.ISTAT .L{font-size:11px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px}
+/* CHALLENGE HEADER */
+.CH{text-align:center;margin-bottom:28px;width:100%}
+.CNUM{font-size:11px;color:#f26522;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px}
+.CTIT{font-size:clamp(26px,6vw,50px);font-weight:900;line-height:1;margin-bottom:6px}
+.CTIT EM{color:#f26522;font-style:normal}
+.CSUB{color:rgba(255,255,255,.4);font-size:14px}
+/* NEXT BTN */
+.BTNNX{background:rgba(242,101,34,.1);border:1px solid rgba(242,101,34,.3);color:#e8edf5;font-weight:600;font-size:14px;padding:12px 32px;border-radius:26px;cursor:pointer;transition:all .2s;margin-top:20px}
+.BTNNX:hover{background:rgba(242,101,34,.22);border-color:#f26522;transform:translateY(-2px)}
+/* CARDS D1 */
+.CGRID{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;width:100%;max-width:1000px;margin-bottom:16px}
+.OC{background:#111827;border:1.5px solid rgba(255,255,255,.07);border-radius:14px;padding:18px;transition:border-color .2s}
+.OCBADGE{display:inline-block;padding:3px 10px;border-radius:14px;font-size:10px;font-weight:700;margin-bottom:8px;letter-spacing:1px}
+.BH{background:rgba(255,51,102,.15);color:#ff3366;border:1px solid rgba(255,51,102,.3)}
+.BD{background:rgba(0,255,136,.1);color:#00ff88;border:1px solid rgba(0,255,136,.25)}
+.BW{background:rgba(255,215,0,.1);color:#ffd700;border:1px solid rgba(255,215,0,.3)}
+.OCNM{font-size:14px;font-weight:600;margin-bottom:4px}
+.OCOLD{font-size:12px;color:rgba(255,255,255,.3);text-decoration:line-through;margin-bottom:2px}
+.OCPX{font-size:26px;font-weight:900;color:#f26522;margin-bottom:6px}
+.OCCL{font-size:11px;color:#ffd700;font-style:italic;margin-bottom:10px}
+.OCTM{font-size:11px;color:#ff3366;margin-bottom:10px;display:flex;align-items:center;gap:4px}
+.TDOT{width:5px;height:5px;border-radius:50%;background:#ff3366;animation:BL 1s infinite}
+@keyframes BL{0%,100%{opacity:1}50%{opacity:0}}
+.OCBTNS{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.OCBTN{padding:8px 4px;border:1px solid rgba(255,255,255,.1);background:transparent;color:#e8edf5;font-size:11px;font-weight:600;border-radius:8px;cursor:pointer;transition:all .2s}
+.OCBTN:disabled{cursor:not-allowed;opacity:.5}
+.OCBTN.R:hover:not(:disabled){background:rgba(0,255,136,.1);border-color:#00ff88;color:#00ff88}
+.OCBTN.F:hover:not(:disabled){background:rgba(255,51,102,.1);border-color:#ff3366;color:#ff3366}
+.OCFB{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:11px;line-height:1.5;display:none}
+/* D2 */
+.D2W{width:100%;max-width:860px}
+.BUDBOX{background:#111827;border:1px solid rgba(242,101,34,.3);border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.BUDAMT{font-size:34px;font-weight:900;color:#ffd700}
+.CTXBOX{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:12px 16px;font-size:13px;line-height:1.7;color:rgba(255,255,255,.75);margin-bottom:16px}
+.OPTGRID{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.OPTC{background:#111827;border:2px solid rgba(255,255,255,.07);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s}
+.OPTC:hover{border-color:rgba(242,101,34,.4);transform:scale(1.02)}
+.OPTC.CH{border-color:#00ff88;box-shadow:0 0 18px rgba(0,255,136,.1)}
+.OPTC.GN{opacity:.4;pointer-events:none}
+.OPTLET{font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.OPTEM{font-size:30px;margin-bottom:6px}
+.OPTNM{font-size:13px;font-weight:700;margin-bottom:2px}
+.OPTPR{font-size:26px;font-weight:900;color:#f26522;margin-bottom:4px}
+.OPTNOTE{font-size:11px;color:rgba(255,255,255,.4);line-height:1.4}
+/* D3 */
+.D3W{width:100%;max-width:860px}
+.DSTATS{display:flex;gap:12px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.DSBOX{background:#111827;border-radius:10px;padding:10px 16px;text-align:center;min-width:76px}
+.DSNUM{font-size:26px;font-weight:900;color:#b44fff}
+.DSLBL{font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1px}
+.ADMOCK{background:linear-gradient(135deg,#1a0a2e,#0d1421);border:1px solid rgba(180,79,255,.3);border-radius:14px;padding:22px;position:relative;margin-bottom:16px}
+.ADHL{font-size:clamp(20px,4vw,38px);font-weight:900;color:#fff;margin-bottom:8px}
+.ADINFL{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ADAV{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f26522,#ffd700);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ADNM{font-weight:600;font-size:13px}
+.ADFL{font-size:11px;color:rgba(255,255,255,.4)}
+.ADTXT{font-size:13px;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:14px}
+.ADPB{background:linear-gradient(135deg,#f26522,#ffd700);border-radius:8px;padding:10px 14px;display:inline-block;margin-bottom:10px}
+.ADPOLD{font-size:12px;color:rgba(0,0,0,.5);text-decoration:line-through}
+.ADPNOW{font-size:30px;font-weight:900;color:#000;line-height:1}
+.ADROW{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.ADCTA{background:#fff;color:#000;font-weight:700;padding:8px 18px;border-radius:22px;font-size:12px}
+.ADURG{font-size:12px;color:#ff3366;font-weight:700}
+.HS{position:absolute;cursor:pointer;z-index:10}
+.HSC{width:28px;height:28px;border-radius:50%;border:2px solid #b44fff;background:rgba(180,79,255,.2);display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .2s;animation:HSP 2s infinite}
+@keyframes HSP{0%,100%{box-shadow:0 0 0 0 rgba(180,79,255,.5)}50%{box-shadow:0 0 0 7px rgba(180,79,255,0)}}
+.HS:hover .HSC{background:rgba(180,79,255,.45);transform:scale(1.12)}
+.HS.FOUND .HSC{background:#00ff88;border-color:#00ff88;animation:none}
+.HSTIP{position:absolute;left:32px;top:50%;transform:translateY(-50%);background:#111827;border:1px solid rgba(180,79,255,.4);border-radius:7px;padding:4px 10px;font-size:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;color:#b44fff}
+.HS:hover .HSTIP{opacity:1}
+.HS.FOUND .HSTIP{opacity:1;color:#00ff88;border-color:#00ff88}
+/* D4 AD ANALYSIS */
+.D4W{width:100%;max-width:800px}
+.ADCARD{background:linear-gradient(135deg,#140a28,#0d1421);border:1px solid rgba(180,79,255,.25);border-radius:14px;padding:20px;margin-bottom:20px}
+.ADCARD2{background:linear-gradient(135deg,#1a0a2e,#0d1421);border:1px solid rgba(242,101,34,.2);border-radius:14px;padding:18px;margin-bottom:16px}
+/* D5 QUIZ */
+.D5W{width:100%;max-width:680px}
+.QDOTS{display:flex;gap:7px;justify-content:center;margin-bottom:22px}
+.QDOT{width:26px;height:4px;border-radius:2px;background:rgba(255,255,255,.1);transition:all .3s}
+.QDOT.ACT{background:#f26522;width:40px}
+.QDOT.DN{background:#00ff88}
+.TRWRAP{display:flex;justify-content:center;margin-bottom:18px}
+.TRRING{width:64px;height:64px;position:relative}
+.TRRING svg{transform:rotate(-90deg)}
+.TRBG{fill:none;stroke:rgba(255,255,255,.1);stroke-width:4}
+.TRFG{fill:none;stroke:#f26522;stroke-width:4;stroke-linecap:round;stroke-dasharray:176;transition:stroke-dashoffset 1s linear,stroke .3s}
+.TRNUM{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.QQ{font-size:clamp(15px,3vw,21px);font-weight:600;text-align:center;line-height:1.45;margin-bottom:22px}
+.QOPTS{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.QOPT{background:#111827;border:2px solid rgba(255,255,255,.07);border-radius:10px;padding:13px 14px;cursor:pointer;font-size:13px;color:#e8edf5;text-align:left;transition:all .2s}
+.QOPT:hover:not(:disabled){border-color:rgba(242,101,34,.4);background:rgba(242,101,34,.05)}
+.QOPT.OK{border-color:#00ff88;background:rgba(0,255,136,.07);pointer-events:none}
+.QOPT.ERR{border-color:#ff3366;background:rgba(255,51,102,.07);pointer-events:none}
+.QOPT:disabled{opacity:.4;pointer-events:none}
+.QFB{text-align:center;min-height:38px;font-size:12px;color:rgba(255,255,255,.4);margin-top:12px;line-height:1.6}
+.QFB.C{color:#00ff88}.QFB.W{color:#ff3366}
+/* D6 FINAL DECISION */
+.D6W{width:100%;max-width:860px}
+.SCBOX{background:linear-gradient(135deg,rgba(242,101,34,.08),rgba(255,215,0,.04));border:1px solid rgba(242,101,34,.22);border-radius:14px;padding:20px;margin-bottom:20px}
+.SCTIT{font-size:20px;font-weight:900;color:#f26522;margin-bottom:5px}
+.SCTXT{font-size:13px;line-height:1.7;color:rgba(255,255,255,.75)}
+.SCBUD{font-size:38px;font-weight:900;color:#ffd700;margin:8px 0 2px}
+.FOPTS{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:11px;margin-bottom:18px}
+.FOPT{background:#111827;border:2px solid rgba(255,255,255,.07);border-radius:12px;padding:15px;cursor:pointer;transition:all .2s}
+.FOPT:hover{border-color:rgba(242,101,34,.4);transform:scale(1.02)}
+.FOPT.SEL{border-color:#ffd700;box-shadow:0 0 14px rgba(255,215,0,.12)}
+.FOE{font-size:28px;margin-bottom:7px}
+.FON{font-size:13px;font-weight:700;margin-bottom:2px}
+.FOP{font-size:22px;font-weight:900;color:#f26522;margin-bottom:3px}
+.FONOTE{font-size:11px;color:rgba(255,255,255,.35);line-height:1.4}
+.BTNDEC{display:block;margin:0 auto;background:linear-gradient(135deg,#f26522,#ffd700);border:none;color:#000;font-weight:900;font-size:18px;letter-spacing:2px;padding:14px 50px;border-radius:50px;opacity:.35;cursor:not-allowed;transition:all .3s}
+.BTNDEC.RDY{opacity:1;cursor:pointer}
+.BTNDEC.RDY:hover{transform:scale(1.04)}
+/* RESULTS */
+#PG8{justify-content:center;text-align:center}
+.RESLV{font-size:clamp(36px,8vw,80px);font-weight:900;line-height:1;background:linear-gradient(135deg,#f26522,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.RESSC{font-size:clamp(64px,13vw,132px);font-weight:900;color:#ffd700;line-height:1;margin:6px 0 3px}
+.RESLBL{font-size:12px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:2px;margin-bottom:28px}
+.ALUMSG{background:#111827;border:1px solid rgba(242,101,34,.2);border-radius:14px;padding:18px;margin-bottom:20px;width:100%;max-width:680px;text-align:center;font-size:13px;line-height:1.8;color:rgba(255,255,255,.7)}
+.TPANEL{background:linear-gradient(135deg,rgba(180,79,255,.07),rgba(0,180,255,.04));border:1px solid rgba(180,79,255,.22);border-radius:14px;padding:18px;text-align:left;width:100%;max-width:680px;margin-bottom:20px;display:none}
+.TPTIT{font-size:17px;font-weight:900;color:#b44fff;letter-spacing:2px;margin-bottom:10px}
+.TPCODE{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:12px;font-family:monospace;font-size:11px;line-height:1.8;white-space:pre-wrap;word-break:break-all;color:#e8edf5;margin-bottom:8px}
+.BTNCOPY{background:rgba(180,79,255,.1);border:1px solid rgba(180,79,255,.3);color:#b44fff;font-size:12px;font-weight:600;padding:6px 16px;border-radius:16px;cursor:pointer;margin-bottom:8px;transition:all .2s}
+.BTNCOPY:hover{background:rgba(180,79,255,.22)}
+.BTNRST{background:transparent;border:2px solid rgba(242,101,34,.35);color:#f26522;font-weight:700;font-size:14px;letter-spacing:2px;padding:11px 34px;border-radius:50px;cursor:pointer;transition:all .3s;margin-top:8px}
+.BTNRST:hover{background:rgba(242,101,34,.08)}
+.BTNTP{background:rgba(180,79,255,.08);border:1px solid rgba(180,79,255,.25);color:#b44fff;font-size:12px;font-weight:600;padding:8px 20px;border-radius:18px;cursor:pointer;margin-bottom:14px;transition:all .2s}
+.BTNTP:hover{background:rgba(180,79,255,.2)}
+@media(max-width:560px){.OPTGRID,.QOPTS,.FOPTS,.CGRID{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="HUD">
+  <div class="HL">ECONOVIDA</div>
+  <span style="color:rgba(255,255,255,.2)">|</span>
+  <span style="font-size:11px;color:rgba(255,255,255,.3)">MISIÓN 3</span>
+  <div class="HS"></div>
+  <span style="font-size:11px;color:rgba(255,255,255,.3)">XP&nbsp;</span>
+  <span class="HX" id="HXP">0</span>
+  <div class="HF" id="HFR">🔥 0</div>
+</div>
+
+<!-- PG0 INTRO -->
+<div class="PG ON" id="PG0">
+  <div class="IBADGE">ECONOVIDA · SESIÓN 8 · MISIÓN EVALUABLE</div>
+  <div class="ITIT">MISIÓN 3</div>
+  <div class="ITIT" style="font-size:clamp(32px,8vw,68px)">Evaluamos una oferta</div>
+  <div class="ISUB">Un simulador de consumo crítico</div>
+  <div class="IQ">"¿Realmente estás ahorrando… o te están manipulando?"</div>
+  <div class="IBTNS">
+    <button class="BTNGO" id="BTNSTART">▶ COMENZAR MISIÓN</button>
+  </div>
+  <div class="ISTATS">
+    <div class="ISTAT"><span class="N">5</span><span class="L">Actividades</span></div>
+    <div class="ISTAT"><span class="N">500</span><span class="L">XP máx.</span></div>
+    <div class="ISTAT"><span class="N">~20</span><span class="L">Minutos</span></div>
+    <div class="ISTAT"><span class="N">Aleatorio</span><span class="L">Cada vez</span></div>
+  </div>
+</div>
+
+<!-- PG1 D1 OFERTA REAL O TRAMPA -->
+<div class="PG" id="PG1">
+  <div class="CH">
+    <div class="CNUM">DESAFÍO 01 / 05</div>
+    <div class="CTIT">¿OFERTA REAL <EM>O TRAMPA?</EM></div>
+    <div class="CSUB">Analiza cada producto: ¿trato justo o marketing engañoso?</div>
+  </div>
+  <div class="CGRID" id="CGRID"></div>
+  <div id="D1MSG" style="font-size:13px;color:rgba(255,255,255,.35);margin-bottom:6px;text-align:center"></div>
+  <button class="BTNNX" id="D1NXT" style="display:none">Siguiente desafío →</button>
+</div>
+
+<!-- PG2 D2 COMPARA -->
+<div class="PG" id="PG2">
+  <div class="CH">
+    <div class="CNUM">DESAFÍO 02 / 05</div>
+    <div class="CTIT">COMPARA <EM>Y DECIDE</EM></div>
+    <div class="CSUB">Tu familia tiene un presupuesto. Elige la opción más inteligente.</div>
+  </div>
+  <div class="D2W">
+    <div class="BUDBOX">
+      <div style="font-size:24px">💳</div>
+      <div>
+        <div style="font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1px">Presupuesto disponible</div>
+        <div class="BUDAMT">300 €</div>
+      </div>
+    </div>
+    <div class="CTXBOX">La Familia García necesita un portátil para que su hija lo use en el instituto.</div>
+    <div class="OPTGRID" id="OPTGRID"></div>
+    <div id="D2FB" style="font-size:13px;color:rgba(255,255,255,.4);text-align:center;min-height:44px"></div>
+    <button class="BTNNX" id="D2NXT" style="display:none">Siguiente desafío →</button>
+  </div>
+</div>
+
+<!-- PG3 D3 DETECTIVE -->
+<div class="PG" id="PG3">
+  <div class="CH">
+    <div class="CNUM">DESAFÍO 03 / 05</div>
+    <div class="CTIT">DETECTIVE DEL <EM style="color:#b44fff">MARKETING</EM></div>
+    <div class="CSUB">Encuentra las 6 técnicas ocultas. Haz clic en los puntos.</div>
+  </div>
+  <div class="D3W">
+    <div class="DSTATS">
+      <div class="DSBOX"><div class="DSNUM" id="HSF">0</div><div class="DSLBL">Encontrados</div></div>
+      <div class="DSBOX"><div class="DSNUM">6</div><div class="DSLBL">Total</div></div>
+      <div class="DSBOX"><div class="DSNUM" id="HSXP">+0 XP</div><div class="DSLBL">Ganados</div></div>
+    </div>
+    <div class="ADMOCK" id="ADMOCK">
+      <div class="ADHL">¡REBAJAS IMPOSIBLES!<br>Solo este fin de semana</div>
+      <div class="ADINFL">
+        <div class="ADAV">⭐</div>
+        <div><div class="ADNM">@influencer_oficial · Patrocinado</div><div class="ADFL">2.3M seguidores</div></div>
+      </div>
+      <div class="ADTXT">"Nunca había visto algo así. Este producto cambió mi vida. ¡Solo quedan pocas unidades!"</div>
+      <div class="ADPB"><div class="ADPOLD">Antes: 199€</div><div class="ADPNOW">99,99€</div></div>
+      <div class="ADROW">
+        <div class="ADCTA">Comprar ahora</div>
+        <div class="ADURG">⏰ ¡Solo quedan 3 unidades!</div>
+      </div>
+    </div>
+    <div id="D3FB" style="font-size:12px;color:rgba(255,255,255,.4);text-align:center;min-height:54px"></div>
+    <button class="BTNNX" id="D3NXT" style="display:none">Siguiente desafío →</button>
+  </div>
+</div>
+
+<!-- PG4 D4 ANALISIS PUBLICIDAD -->
+<div class="PG" id="PG4">
+  <div class="CH">
+    <div class="CNUM">DESAFÍO 04 / 05</div>
+    <div class="CTIT">ANALIZA <EM>ESTE ANUNCIO</EM></div>
+    <div class="CSUB">Lee el anuncio con atención y responde. Sin temporizador.</div>
+  </div>
+  <div class="D4W">
+    <div class="ADCARD2">
+      <div style="display:inline-block;background:#ff3366;color:white;font-size:10px;font-weight:700;padding:3px 10px;border-radius:14px;margin-bottom:10px;letter-spacing:1px">🔥 OFERTA ESPECIAL · SOLO ESTE MES</div>
+      <div style="font-size:clamp(18px,4vw,32px);font-weight:900;color:white;margin-bottom:8px">SuperFit Pro 3000 — El gym en casa</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f26522,#ffd700);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">💪</div>
+        <div>
+          <div style="font-weight:600;font-size:13px">@fitcoach_pro · Publicidad</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.4)">890K seguidores</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:rgba(255,255,255,.8);line-height:1.6;margin-bottom:14px">"Después de 3 meses con SuperFit Pro 3000 perdí 15 kilos. Es el mejor aparato que he probado. ¡Todos deberían tenerlo!"</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
+        <div style="background:rgba(255,255,255,.06);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:20px;font-weight:900;color:#ffd700">-70%</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.45)">Descuento</div>
+        </div>
+        <div style="background:rgba(255,255,255,.06);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:17px;font-weight:900;color:#f26522">99,99€</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.35);text-decoration:line-through">329€</div>
+        </div>
+        <div style="background:rgba(255,255,255,.06);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:13px;font-weight:900;color:#ff3366">⏰ 2:47</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.45)">Tiempo restante</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="background:white;color:#000;font-weight:700;padding:8px 20px;border-radius:22px;font-size:12px">COMPRAR AHORA</div>
+        <div style="font-size:12px;color:#ff3366;font-weight:700">⚠️ Solo quedan 7 unidades</div>
+      </div>
+      <div style="margin-top:10px;font-size:9px;color:rgba(255,255,255,.2);line-height:1.4">*Resultados no garantizados. Los resultados individuales pueden variar. La pérdida de peso mostrada no es habitual. Precio original: precio de catálogo sugerido por el fabricante.</div>
+    </div>
+    <div id="ADQS"></div>
+    <div id="ADPROG" style="text-align:center;font-size:11px;color:rgba(255,255,255,.3);margin-top:6px"></div>
+    <button class="BTNNX" id="D4NXT" style="display:none">Siguiente desafío →</button>
+  </div>
+</div>
+
+<!-- PG5 D5 QUIZ -->
+<div class="PG" id="PG5">
+  <div class="CH">
+    <div class="CNUM">DESAFÍO 05 / 05</div>
+    <div class="CTIT">QUIZ <EM style="color:#ffd700">FINAL</EM></div>
+    <div class="CSUB">5 preguntas · 30 segundos cada una</div>
+  </div>
+  <div class="D5W">
+    <div class="QDOTS" id="QDOTS"></div>
+    <div class="TRWRAP">
+      <div class="TRRING">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle class="TRBG" cx="32" cy="32" r="28"/>
+          <circle class="TRFG" id="TRFG" cx="32" cy="32" r="28" stroke-dashoffset="0"/>
+        </svg>
+        <div class="TRNUM" id="TRNUM">30</div>
+      </div>
+    </div>
+    <div class="QQ" id="QQ"></div>
+    <div class="QOPTS" id="QOPTS"></div>
+    <div class="QFB" id="QFB"></div>
+  </div>
+</div>
+
+<!-- PG6 DECISION FINAL -->
+<div class="PG" id="PG6">
+  <div class="CH">
+    <div class="CNUM">DECISIÓN FINAL</div>
+    <div class="CTIT">¿QUÉ COMPRA <EM style="color:#ffd700">TU FAMILIA?</EM></div>
+    <div class="CSUB">Esta decisión afecta tu puntuación final. Analiza bien.</div>
+  </div>
+  <div class="D6W">
+    <div class="SCBOX">
+      <div class="SCTIT">Situación de tu familia</div>
+      <div class="SCTXT">Es época de rebajas. Tu familia tiene 200€ de presupuesto libre este mes. Necesitáis renovar algunos artículos del hogar.</div>
+      <div class="SCBUD">200 €</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.3)">Presupuesto libre este mes</div>
+    </div>
+    <div class="FOPTS" id="FOPTS"></div>
+    <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.3);margin-bottom:14px" id="FHINT">Selecciona la opción más inteligente</div>
+    <button class="BTNDEC" id="BTNDEC">CONFIRMAR DECISIÓN</button>
+  </div>
+</div>
+
+<!-- PG7 RESULTADOS -->
+<div class="PG" id="PG7">
+  <div style="max-width:680px;width:100%;display:flex;flex-direction:column;align-items:center">
+    <div class="RESLV" id="RESLV">CONSUMIDOR AVANZADO</div>
+    <div class="RESSC" id="RESSC">0</div>
+    <div class="RESLBL">puntos de 500 XP máximos</div>
+    <div class="ALUMSG">
+      Has completado la Misión 3 de EconoVida.<br>
+      <strong style="color:#ffd700">Muestra esta pantalla al docente</strong> para registrar tu puntuación.<br>
+      <span style="font-size:11px;color:rgba(255,255,255,.35)">El informe detallado lo verá únicamente el docente.</span>
+    </div>
+    <button class="BTNTP" id="BTNTP">🔐 Acceso docente</button>
+    <div class="TPANEL" id="TPANEL">
+      <div class="TPTIT">👩‍🏫 INFORME DOCENTE</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.3);margin-bottom:8px">Informe privado — solo para el docente:</div>
+      <div class="TPCODE" id="TPCODE"></div>
+      <button class="BTNCOPY" id="BTNCOPY">📋 Copiar informe</button>
+      <div style="font-size:11px;color:rgba(255,255,255,.3);line-height:1.5">La nota orientativa se basa en los criterios de la rúbrica de la Misión 3 de EconoVida.</div>
+    </div>
+    <button class="BTNRST" id="BTNRST">↺ Volver a jugar</button>
+  </div>
+</div>
+
+<script>
+var G={xp:0,str:0,mxstr:0,d1:0,d2:0,d3:0,d4:0,d5:0,d6:0,d1a:0,d1t:4,d2ok:false,d3n:0,d3x:0,qi:0,qok:0,fc:null,tiv:null,tv:30,selq:[],t0:null};
+var HSF=[];
+var OFFERS=[
+  {n:'Zapatillas deportivas',o:'120€',p:'89,99€',cl:'"Solo quedan 2 pares de tu talla"',bc:'BH',bt:'ÚLTIMAS UNIDADES',real:false,why:'Urgencia artificial y precio psicológico. La escasez puede ser completamente falsa.'},
+  {n:'Pack detergente familiar',o:'14€',p:'8,50€',cl:'Ahorro real de 5,50€ sin letra pequeña',bc:'BD',bt:'OFERTA REAL',real:true,why:'El descuento es verificable y no hay técnicas manipuladoras. Oferta legítima.'},
+  {n:'Auriculares inalámbricos',o:'299€',p:'74,99€',cl:'"75% descuento — Solo hoy"',bc:'BW',bt:'SOSPECHOSO',real:false,why:'Precio original inflado artificialmente. El verdadero precio base nunca fue 299€.'},
+  {n:'Suscripción streaming anual',o:'143,88€',p:'95,99€',cl:'12 meses al precio de 8 · Ahorro real',bc:'BD',bt:'OFERTA REAL',real:true,why:'El cálculo es correcto: 12×11,99€=143,88€. El ahorro anual es real y verificable.'},
+  {n:'Móvil Edición Limitada',o:'449€',p:'399€',cl:'"Solo 50 unidades. Acceso exclusivo"',bc:'BH',bt:'EDICIÓN LIMITADA',real:false,why:'Escasez artificial. Edición limitada es una técnica de marketing sin garantía real.'},
+  {n:'Aceite de oliva 5L',o:'28€',p:'19,50€',cl:'Precio de temporada · Válido toda la semana',bc:'BD',bt:'OFERTA REAL',real:true,why:'Precio de temporada sin urgencia artificial. El ahorro es proporcional y verificable.'},
+];
+var OPTS=[
+  {e:'💻',n:'Portátil A — Oferta flash',p:279,note:'Procesador lento · Batería 4h · Sin garantía',ok:false,fb:'Mala relación calidad-uso. La garantía y la batería son factores críticos para uso diario escolar.'},
+  {e:'💻',n:'Portátil B — Precio estable',p:289,note:'Procesador medio · Batería 8h · 2 años garantía',ok:true,fb:'Decisión correcta. Mejor equilibrio calidad-precio-garantía para el uso escolar real.'},
+  {e:'💻',n:'Portátil C — El más barato',p:199,note:'Solo básico · No ejecuta las apps del instituto',ok:false,fb:'No cumple la función necesaria. Un portátil que no sirve para su propósito no es buena compra.'},
+];
+var HS_DATA=[
+  {t:'Hipérbole publicitaria',d:'Rebajas imposibles genera expectativa exagerada sin ningún fundamento real.',xp:20},
+  {t:'Marketing de influencers',d:'El influencer cobra por recomendar. Su opinión no es independiente aunque parezca personal.',xp:20},
+  {t:'Apelación emocional',d:'Cambió mi vida activa el deseo sin información real ni evidencia verificable.',xp:20},
+  {t:'Precio psicológico',d:'99,99€ percibido como menos de 100€. El cerebro redondea hacia abajo automáticamente.',xp:25},
+  {t:'Urgencia y escasez artificial',d:'Crea presión para no analizar. El contador y las unidades disponibles pueden ser falsos.',xp:25},
+  {t:'Precio de referencia inflado',d:'El precio original puede haberse subido justo antes para que el descuento parezca mayor.',xp:25},
+];
+var AD_QS=[
+  {q:'¿Cuántas técnicas de marketing manipulativo identificas en este anuncio?',o:['Solo 1: el descuento','2 o 3 técnicas','4 o más técnicas distintas'],c:2,f:'El anuncio usa al menos 6: influencer patrocinado, testimonio sin evidencia, precio psicológico, urgencia falsa, escasez artificial y letra pequeña que desmiente todo lo anterior.'},
+  {q:'El influencer dice que perdió 15 kilos. ¿Es esta información fiable?',o:['Sí, tiene muchos seguidores y lo dice con convicción','No, está pagado y la letra pequeña desmiente los resultados','Depende de si el producto es bueno'],c:1,f:'La etiqueta Publicidad y la letra pequeña que dice resultados no garantizados indican que el testimonio no es independiente ni representativo.'},
+  {q:'El precio original era 329€ y ahora es 99,99€. ¿Qué deberías hacer antes de comprar?',o:['Comprarlo rápido, es un chollo evidente','Verificar si ese precio de 329€ era real o fue inflado artificialmente','Preguntar a amigos si lo han comprado'],c:1,f:'El precio de referencia puede haberse subido artificialmente justo antes de la oferta. Comprueba el historial de precios en comparadores online.'},
+  {q:'El temporizador de 2:47 en el anuncio, ¿qué técnica representa?',o:['Información útil para el consumidor','Urgencia artificial para presionar la decisión','Una garantía de que la oferta es real'],c:1,f:'La urgencia artificial crea presión para que no analices la compra. Los temporizadores de ofertas pueden reiniciarse solos o ser completamente falsos.'},
+  {q:'¿Qué información importante está en la letra pequeña del anuncio?',o:['Que el producto tiene garantía de devolución','Que los resultados no son habituales y el precio puede no ser el original','Que hay envío gratuito incluido'],c:1,f:'La letra pequeña contradice directamente el mensaje principal del anuncio. Leerla siempre es fundamental antes de cualquier compra importante.'},
+];
+var QB=[
+  {q:'¿Qué es un precio psicológico?',o:['Un precio muy bajo','Un precio que termina en ,99 para parecer menor','Un precio fijado por psicólogos','Un precio que cambia según el comprador'],c:1,f:'Los precios como 9,99€ parecen mucho menores que 10€ aunque la diferencia sea solo 1 céntimo.'},
+  {q:'La técnica "Últimas 3 unidades" es un ejemplo de...',o:['Precio psicológico','Prueba social','Urgencia y escasez artificiales','Apelación emocional'],c:2,f:'Crear sensación de escasez presiona la decisión sin tiempo para analizar. Puede ser completamente falso.'},
+  {q:'Una oferta 3x2 puede no ser buena idea si...',o:['El producto es caro','No necesitas 3 unidades','La tienda es pequeña','El descuento supera el 50%'],c:1,f:'Si compras 3 cuando solo necesitas 1, gastas más de lo necesario aunque el precio unitario sea menor.'},
+  {q:'¿Cuál de estos indica que una oferta es REAL?',o:['Temporizador de cuenta regresiva','Precio verificable en distintas fuentes antes y después','Frases como solo hoy','Edición limitada numerada'],c:1,f:'Solo comparando el precio actual con el histórico en otras fuentes puedes verificar si el descuento es real.'},
+  {q:'El precio de referencia tachado en publicidad...',o:['Siempre es el precio original real','Puede estar inflado para hacer el descuento parecer mayor','Es obligatorio que sea el precio real','Solo lo usan empresas deshonestas'],c:1,f:'El precio tachado puede haberse subido artificialmente justo antes de la oferta para parecer mayor.'},
+  {q:'¿Qué significa que un producto sea "el más vendido de su categoría"?',o:['Es la mejor calidad','Tiene el mejor precio','La categoría puede estar definida muy específicamente','Ha ganado premios independientes'],c:2,f:'Las marcas definen su categoría de forma muy específica para poder ser las primeras. Es una comparación engañosa.'},
+  {q:'Antes de comprar con un gran descuento deberías...',o:['Comprarlo rápido antes de que se acabe','Verificar el precio histórico en comparadores online','Preguntar a amigos si lo tienen','Buscar el más barato disponible'],c:1,f:'Comparadores como Google Shopping permiten ver el historial de precios y detectar si el descuento es real.'},
+  {q:'La "prueba social" en publicidad consiste en...',o:['Una prueba científica del producto','Usar testimonios o número de compradores para generar confianza','Un test realizado por consumidores independientes','El precio que paga la mayoría'],c:1,f:'10.000 compradores satisfechos no garantiza nada: no sabemos si son reales ni en qué contexto funcionó el producto.'},
+];
+var FO=[
+  {e:'🛍️',n:'Pack Todo en Uno',p:'189€',note:'Varios artículos, algunos no planeados. Parece un chollo.',ok:false,r:'Comprar cosas no planificadas porque parecen baratas no es ahorro: es gasto extra.'},
+  {e:'🏠',n:'Solo los artículos previstos',p:'95€',note:'Exactamente lo que necesitabais. Sobran 105€ para imprevistos.',ok:true,r:'Comprar solo lo necesario y guardar el resto es la decisión económicamente responsable.'},
+  {e:'📱',n:'Lo necesario más algo extra',p:'198€',note:'Dentro del presupuesto, sin margen para imprevistos.',ok:false,r:'Sin margen para imprevistos. Cualquier gasto inesperado puede ser crítico con presupuestos ajustados.'},
+  {e:'💳',n:'Todo a plazos',p:'34€/mes × 10',note:'Pagar financiado. Total real: 340€. Supera el presupuesto.',ok:false,r:'Endeudarse para artículos del hogar no urgentes reduce el margen económico futuro.'},
+];
+
+function shuf(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;}return b;}
+function $(id){return document.getElementById(id);}
+function go(id){document.querySelectorAll('.PG').forEach(function(p){p.classList.remove('ON');});$(id).classList.add('ON');window.scrollTo(0,0);}
+function upd(){$('HXP').textContent=G.xp;$('HFR').textContent='🔥 '+G.str;}
+function axp(n){G.xp+=n;upd();}
+
+// INICIO
+$('BTNSTART').onclick=function(){
+  G.t0=new Date();
+  G.selq=shuf(QB).slice(0,5);
+  buildD1();buildD2();buildFO();
+  $('HUD').classList.add('ON');
+  go('PG1');
+};
+
+// D1
+function buildD1(){
+  var pk=shuf(OFFERS).slice(0,4);G.d1t=pk.length;G.d1a=0;
+  var h='';
+  pk.forEach(function(o,i){
+    var m='0'+Math.floor(Math.random()*5),s=String(Math.floor(Math.random()*59)).padStart(2,'0');
+    h+='<div class="OC" id="OC'+i+'">'+
+      '<div class="OCBADGE '+o.bc+'">'+o.bt+'</div>'+
+      '<div class="OCNM">'+o.n+'</div>'+
+      '<div class="OCOLD">Antes: '+o.o+'</div>'+
+      '<div class="OCPX">'+o.p+'</div>'+
+      '<div class="OCCL">'+o.cl+'</div>'+
+      '<div class="OCTM"><div class="TDOT"></div>Quedan: '+m+':'+s+'</div>'+
+      '<div class="OCBTNS">'+
+        '<button class="OCBTN R" id="BR'+i+'">✅ Oferta real</button>'+
+        '<button class="OCBTN F" id="BF'+i+'">🚫 Engañoso</button>'+
+      '</div>'+
+      '<div class="OCFB" id="FB'+i+'"></div>'+
+    '</div>';
+  });
+  $('CGRID').innerHTML=h;
+  pk.forEach(function(o,i){
+    $('BR'+i).onclick=function(){aD1(i,true,o.real,o.why);};
+    $('BF'+i).onclick=function(){aD1(i,false,o.real,o.why);};
+  });
+}
+
+function aD1(i,gr,ar,why){
+  var ok=(gr===ar);
+  $('BR'+i).disabled=true;$('BF'+i).disabled=true;
+  var fb=$('FB'+i);
+  fb.textContent=(ok?'✅ ':'❌ ')+why;
+  fb.className='OCFB';
+  fb.style.display='block';
+  fb.style.padding='8px 10px';fb.style.borderRadius='8px';fb.style.fontSize='11px';fb.style.lineHeight='1.5';fb.style.marginTop='8px';
+  if(ok){fb.style.background='rgba(0,255,136,.07)';fb.style.border='1px solid rgba(0,255,136,.2)';fb.style.color='#00ff88';G.d1+=25;G.str++;if(G.str>G.mxstr)G.mxstr=G.str;axp(25);$('OC'+i).style.borderColor='#00ff88';}
+  else{fb.style.background='rgba(255,51,102,.07)';fb.style.border='1px solid rgba(255,51,102,.2)';fb.style.color='#ff3366';G.str=0;$('OC'+i).style.borderColor='#ff3366';}
+  G.d1a++;
+  if(G.d1a>=G.d1t){$('D1MSG').textContent='Completado · '+G.d1+' XP';$('D1MSG').style.color='#ffd700';$('D1NXT').style.display='inline-block';}
+}
+$('D1NXT').onclick=function(){go('PG2');};
+
+// D2
+function buildD2(){
+  var h='';
+  OPTS.forEach(function(o,i){
+    h+='<div class="OPTC" id="OP'+i+'">'+
+      '<div class="OPTLET">Opción '+String.fromCharCode(65+i)+'</div>'+
+      '<div class="OPTEM">'+o.e+'</div>'+
+      '<div class="OPTNM">'+o.n+'</div>'+
+      '<div class="OPTPR">'+o.p+' €</div>'+
+      '<div class="OPTNOTE">'+o.note+'</div>'+
+    '</div>';
+  });
+  $('OPTGRID').innerHTML=h;
+  OPTS.forEach(function(o,i){
+    $('OP'+i).onclick=function(){
+      if(G.d2ok)return;G.d2ok=true;
+      OPTS.forEach(function(_,j){$('OP'+j).className='OPTC '+(j===i?'CH':'GN');});
+      var xp=o.ok?75:25;G.d2=xp;if(o.ok)G.str++;else G.str=0;axp(xp);
+      var c=o.ok?'#00ff88':'#ff6666',bg=o.ok?'rgba(0,255,136,.07)':'rgba(255,51,102,.07)',bc=o.ok?'rgba(0,255,136,.2)':'rgba(255,51,102,.2)';
+      var d=document.createElement('div');
+      d.style.cssText='padding:12px 16px;border-radius:10px;border:1px solid '+bc+';background:'+bg+';font-size:13px;line-height:1.7;margin-bottom:12px';
+      d.innerHTML='<span style="color:'+c+';font-weight:700">'+(o.ok?'✅ Decisión correcta!':'⚠️ Había una opción más inteligente.')+'</span><br><span style="color:rgba(255,255,255,.72)">'+o.fb+'</span><div style="color:#ffd700;font-size:12px;font-weight:700;margin-top:5px">+'+xp+' XP</div>';
+      $('OPTGRID').after(d);
+      $('D2NXT').style.display='inline-block';
+    };
+  });
+}
+$('D2NXT').onclick=function(){go('PG3');buildD3();};
+
+// D3
+function buildD3(){
+  var pos=[{top:'8%',left:'3%'},{top:'30%',left:'2%'},{top:'52%',left:'88%'},{top:'68%',left:'3%'},{top:'80%',left:'82%'},{top:'90%',left:'44%'}];
+  var am=$('ADMOCK');
+  document.querySelectorAll('.HS').forEach(function(h){h.remove();});
+  pos.forEach(function(p,i){
+    var d=document.createElement('div');d.className='HS';d.id='HS'+i;
+    var s='position:absolute;';Object.keys(p).forEach(function(k){s+=k+':'+p[k]+';';});
+    d.style.cssText=s;
+    d.innerHTML='<div class="HSC">🔮</div><div class="HSTIP">'+HS_DATA[i].t+'</div>';
+    d.onclick=function(){hitHS(i);};
+    am.appendChild(d);
+  });
+}
+function hitHS(i){
+  if(HSF.indexOf(i)!==-1)return;HSF.push(i);
+  var h=$('HS'+i),c=h.querySelector('.HSC');
+  c.innerHTML='✅';c.style.background='#00ff88';c.style.borderColor='#00ff88';c.style.animation='none';
+  h.classList.add('FOUND');
+  G.d3n++;G.d3x+=HS_DATA[i].xp;G.d3=G.d3x;G.str++;axp(HS_DATA[i].xp);
+  $('HSF').textContent=G.d3n;$('HSXP').textContent='+'+G.d3x+' XP';
+  $('D3FB').innerHTML='<div style="background:rgba(180,79,255,.07);border:1px solid rgba(180,79,255,.22);border-radius:8px;padding:10px 14px;margin-top:8px;text-align:left">'+
+    '<div style="color:#b44fff;font-weight:700;margin-bottom:2px;font-size:12px">'+HS_DATA[i].t+'</div>'+
+    '<div style="font-size:11px;color:rgba(255,255,255,.6);line-height:1.6">'+HS_DATA[i].d+'</div></div>';
+  if(G.d3n>=6)setTimeout(function(){$('D3NXT').style.display='inline-block';},500);
+}
+$('D3NXT').onclick=function(){go('PG4');initAd();};
+
+// D4 ANALISIS PUBLICIDAD
+var adIdx=0,adXP=0;
+function initAd(){adIdx=0;adXP=0;showAdQ(0);}
+function showAdQ(i){
+  if(i>=AD_QS.length){
+    $('ADQS').innerHTML='<div style="text-align:center;padding:18px;background:rgba(0,255,136,.07);border:1px solid rgba(0,255,136,.18);border-radius:10px;color:#00ff88;font-size:14px;font-weight:700">✅ Análisis completado · +'+adXP+' XP obtenidos</div>';
+    $('ADPROG').textContent='';$('D4NXT').style.display='inline-block';return;
+  }
+  var q=AD_QS[i];
+  $('ADPROG').textContent='Pregunta '+(i+1)+' de '+AD_QS.length;
+  var h='<div style="background:#111827;border-radius:10px;padding:18px;margin-bottom:14px">'+
+    '<div style="font-size:14px;font-weight:600;margin-bottom:14px;line-height:1.5">'+q.q+'</div>'+
+    '<div style="display:flex;flex-direction:column;gap:8px" id="ADOPTS'+i+'">';
+  q.o.forEach(function(opt,j){
+    h+='<button id="ADOB'+i+'_'+j+'" style="background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;color:#e8edf5;font-size:13px;text-align:left;cursor:pointer;transition:border-color .2s" onmouseover="this.style.borderColor=\'rgba(242,101,34,.4)\'" onmouseout="this.style.borderColor=\'rgba(255,255,255,.1)\'">'+opt+'</button>';
+  });
+  h+='</div><div id="ADFB'+i+'" style="margin-top:10px;min-height:34px;font-size:12px;line-height:1.6"></div></div>';
+  $('ADQS').innerHTML=h;
+  q.o.forEach(function(_,j){
+    $('ADOB'+i+'_'+j).onclick=function(){aAdQ(i,j,q.c,q.f);};
+  });
+}
+function aAdQ(qi,ch,cor,fb){
+  var ok=(ch===cor);
+  AD_QS[qi].o.forEach(function(_,j){
+    var b=$('ADOB'+qi+'_'+j);if(!b)return;
+    b.disabled=true;b.onmouseover=null;b.onmouseout=null;b.style.cursor='not-allowed';
+    if(j===cor){b.style.borderColor='#00ff88';b.style.background='rgba(0,255,136,.08)';}
+    else if(j===ch&&!ok){b.style.borderColor='#ff3366';b.style.background='rgba(255,51,102,.08)';}
+  });
+  var xp=ok?20:0;adXP+=xp;G.d4+=xp;axp(xp);
+  $('ADFB'+qi).innerHTML='<span style="color:'+(ok?'#00ff88':'#ff3366')+';font-weight:700">'+(ok?'✅ Correcto! ':'❌ Incorrecto. ')+'</span><span style="color:rgba(255,255,255,.7)">'+fb+'</span>'+(ok?'<span style="color:#ffd700;font-size:11px"> +'+xp+' XP</span>':'');
+  setTimeout(function(){showAdQ(qi+1);},2400);
+}
+$('D4NXT').onclick=function(){go('PG5');initQ();};
+
+// D5 QUIZ
+function initQ(){G.qi=0;G.qok=0;G.d5=0;var h='';G.selq.forEach(function(_,i){h+='<div class="QDOT" id="QD'+i+'"></div>';});$('QDOTS').innerHTML=h;showQ();}
+function updDots(){G.selq.forEach(function(_,i){var d=$('QD'+i);if(!d)return;d.className='QDOT'+(i<G.qi?' DN':i===G.qi?' ACT':'');});}
+function showQ(){
+  if(G.qi>=G.selq.length){setTimeout(function(){go('PG6');},700);return;}
+  var q=G.selq[G.qi];
+  var sh=shuf(q.o.map(function(t,i){return{t:t,i:i};}));
+  $('QQ').textContent=q.q;
+  var h='';sh.forEach(function(o){h+='<button class="QOPT" data-i="'+o.i+'">'+o.t+'</button>';});
+  $('QOPTS').innerHTML=h;$('QFB').textContent='';$('QFB').className='QFB';
+  $('QOPTS').querySelectorAll('.QOPT').forEach(function(b){b.onclick=function(){aQ(+b.dataset.i,q.c,q.f);};});
+  updDots();startT();
+}
+var tInt=null;
+function startT(){clearInterval(tInt);G.tv=30;updT();tInt=setInterval(function(){G.tv--;updT();if(G.tv<=0){clearInterval(tInt);toQ();}},1000);}
+function updT(){var p=G.tv/30,off=176*(1-p),fg=$('TRFG'),tn=$('TRNUM');if(!fg||!tn)return;fg.style.strokeDashoffset=off;fg.style.stroke=p>0.5?'#f26522':p>0.25?'#ffd700':'#ff3366';tn.textContent=G.tv;tn.style.color=p>0.25?'#e8edf5':'#ff3366';}
+function toQ(){$('QOPTS').querySelectorAll('.QOPT').forEach(function(b,i){b.disabled=true;if(i===G.selq[G.qi].c)b.classList.add('OK');else b.classList.add('QOPT');});var fb=$('QFB');fb.className='QFB W';fb.textContent='⏰ Tiempo agotado. '+G.selq[G.qi].f;G.str=0;setTimeout(nxtQ,2500);}
+function aQ(ch,cor,fb){clearInterval(tInt);var ok=(ch===cor);$('QOPTS').querySelectorAll('.QOPT').forEach(function(b,i){b.disabled=true;if(i===cor)b.classList.add('OK');else if(i===ch&&!ok)b.classList.add('ERR');else b.classList.add('QOPT');});var xp=ok?(G.tv>15?50:35):0;if(ok){G.qok++;G.d5+=xp;G.str++;}else G.str=0;axp(xp);var ef=$('QFB');ef.className='QFB '+(ok?'C':'W');ef.innerHTML=(ok?'✅ Correcto! ':'❌ Incorrecto. ')+fb+(ok?' <span style="color:#ffd700">+'+xp+' XP</span>':'');setTimeout(nxtQ,2700);}
+function nxtQ(){G.qi++;showQ();}
+
+// D6 DECISION FINAL
+function buildFO(){var h='';FO.forEach(function(o,i){h+='<div class="FOPT" id="FO'+i+'"><div class="FOE">'+o.e+'</div><div class="FON">'+o.n+'</div><div class="FOP">'+o.p+'</div><div class="FONOTE">'+o.note+'</div></div>';});$('FOPTS').innerHTML=h;FO.forEach(function(_,i){$('FO'+i).onclick=function(){G.fc=i;document.querySelectorAll('.FOPT').forEach(function(c,j){c.classList.toggle('SEL',j===i);});$('BTNDEC').classList.add('RDY');$('FHINT').textContent='Seleccionado. Pulsa confirmar.';};});}
+$('BTNDEC').onclick=function(){if(G.fc===null||!$('BTNDEC').classList.contains('RDY'))return;var o=FO[G.fc];var xp=o.ok?100:30;G.d6=xp;if(o.ok)G.str++;else G.str=0;axp(xp);go('PG7');buildRes();};
+
+// RESULTADOS
+function buildRes(){
+  var tot=G.xp,pct=Math.round(tot/500*100);
+  var lv=pct>=90?'EXPERTO 🏆':pct>=70?'AVANZADO ⭐':pct>=50?'EN FORMACIÓN 📈':'PRINCIPIANTE 🌱';
+  $('RESLV').textContent='CONSUMIDOR '+lv;$('RESSC').textContent=tot;
+  var min=Math.round((new Date()-G.t0)/60000);
+  var nota=pct>=90?'10':pct>=80?'9':pct>=70?'8':pct>=60?'7':pct>=50?'6':'5';
+  var code='=== INFORME MISIÓN 3 — EconoVida ===\nFecha: '+new Date().toLocaleDateString('es-ES')+'\nTiempo: ~'+min+' min\n\nPUNTUACIÓN: '+tot+'/500 XP ('+pct+'%)\nNIVEL: Consumidor '+lv+'\n\nDESGLOSE:\n· D1 Ofertas: '+G.d1+'/100\n· D2 Comparar: '+G.d2+'/75\n· D3 Detective: '+G.d3+'/135\n· D4 Análisis pub.: '+G.d4+'/100\n· D5 Quiz: '+G.d5+'/150 ('+G.qok+'/'+G.selq.length+')\n· Decisión final: '+G.d6+'/100\n\nINDICADORES:\n· Racha máxima: '+G.mxstr+'\n· Hotspots: '+G.d3n+'/6\n· Quiz correctas: '+G.qok+'/'+G.selq.length+'\n\nNota orientativa: '+nota+'/10';
+  $('TPCODE').textContent=code;
+}
+
+$('BTNTP').onclick=function(){
+  if($('TPANEL').style.display==='block'){$('TPANEL').style.display='none';return;}
+  var pw=prompt('Código de acceso docente:');
+  if(pw==='econovida2025'){$('TPANEL').style.display='block';}
+  else if(pw!==null){alert('Código incorrecto.');}
+};
+
+$('BTNCOPY').onclick=function(){
+  var code=$('TPCODE').textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(code).then(function(){$('BTNCOPY').textContent='✅ Copiado';setTimeout(function(){$('BTNCOPY').textContent='📋 Copiar informe';},2000);});}
+  else{var ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);$('BTNCOPY').textContent='✅ Copiado';setTimeout(function(){$('BTNCOPY').textContent='📋 Copiar informe';},2000);}
+};
+
+$('BTNRST').onclick=function(){
+  G={xp:0,str:0,mxstr:0,d1:0,d2:0,d3:0,d4:0,d5:0,d6:0,d1a:0,d1t:4,d2ok:false,d3n:0,d3x:0,qi:0,qok:0,fc:null,tiv:null,tv:30,selq:[],t0:null};
+  HSF=[];adIdx=0;adXP=0;clearInterval(tInt);
+  $('HUD').classList.remove('ON');upd();go('PG0');
+};
+</script>
+</body>
+</html>
